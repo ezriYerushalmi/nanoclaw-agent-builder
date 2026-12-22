@@ -1,0 +1,11 @@
+{
+  "name": "nanoclaw-agent-builder",
+  "owner": { "name": "ezriYerushalmi" },
+  "plugins": [
+    {
+      "name": "nanoclaw-agent-builder",
+      "source": "./",
+      "description": "Guided interview + deployment of a personal AI agent on NanoClaw."
+    }
+  ]
+}

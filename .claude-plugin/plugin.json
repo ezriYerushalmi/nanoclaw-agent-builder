@@ -1,0 +1,10 @@
+{
+  "name": "nanoclaw-agent-builder",
+  "version": "0.1.0",
+  "description": "A guided walkthrough that interviews you about the personal AI agent you want, then deploys it on NanoClaw on your own machine.",
+  "author": { "name": "ezriYerushalmi" },
+  "homepage": "https://github.com/ezriYerushalmi/nanoclaw-agent-builder",
+  "repository": "https://github.com/ezriYerushalmi/nanoclaw-agent-builder",
+  "license": "MIT",
+  "keywords": ["nanoclaw", "agent", "walkthrough", "personal-assistant"]
+}
