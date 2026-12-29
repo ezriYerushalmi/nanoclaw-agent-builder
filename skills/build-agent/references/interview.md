@@ -1,82 +1,55 @@
 # Interview guide
 
-Ask in American English, one topic at a time, in this order. The bullets under each topic are follow-ups: use them only when the answer is vague. Offer examples so they're never stuck on a blank page. Skip anything they've already answered.
+The goal is to understand the agent well enough to design it, with as few questions as possible. This is a conversation, not a form.
 
-Open with something like: "Let's figure out what your agent should do. There are no wrong answers, and 'I'm not sure' is totally fine. I'll suggest something."
+## Opening: three questions
 
-## 1. The job
+Introduce yourself in two sentences: you'll figure out together what the agent should do, show a plan, then build it. Then ask, one at a time (start with question 2 if they aren't sure what they want yet; a name is easier afterwards):
 
-"Picture a normal day with your agent. What does it do for you? Give me two or three real examples."
+1. **"What would you like to call your agent?"** Offer to come back to it later. Make a slug from it: lowercase ASCII letters, digits and single hyphens. Transliterate other scripts (נועה → `noa`). Keep the display name exactly as they wrote it.
+2. **"What would you like it to help you with?"**
+3. **"Tell me about two or three real situations where you'd use it. What happens, what do you send it, and what do you get back?"**
 
-- Examples to offer: "I text it what I ate and it keeps a log", "every morning it sends me my calendar and the weather", "I forward it a receipt and it tracks my spending", "it answers my family's questions about the weekly schedule".
-- Ask which one example matters most. That one becomes the first milestone.
+If they already said some of this, confirm it instead of asking.
 
-## 2. Name
+### If they have no clear idea
 
-"What should we call it?" Offer two or three fun suggestions based on the job. Use the name to make the slug for `~/.agent-builder/<agent-slug>/` (lowercase, hyphens).
+Ask what part of their week is repetitive, easy to forget or annoying. Then offer three or four *varied* examples suited to what you know about them, such as: keeping track of something they send it, a short summary at a set time, answering a group's recurring questions, watching something and alerting them, drafting text in their style, looking things up in their own documents. Recommend one that would be useful within a day.
 
-## 3. People
+### Turning stories into scenarios
 
-"Who's going to talk to it? Just you, or your partner, family or a team?"
+Rewrite each story as: **When** ‹trigger›, **it** ‹does this›, **and I can tell it worked because** ‹visible result›. If the result is vague, ask about that. With three or more scenarios, ask which matters most; it gets built first. Otherwise start with the first. These scenarios later become the acceptance tests.
 
-- "Who's allowed to change things (log data, trigger actions), and who can only chat?"
-- "What should happen if a stranger messages it?" Default: ignore them, or reply politely that it's private.
+## Requirements: ask only what matters
 
-## 4. Where you talk to it
+Go through the topics below. For each one: already known → skip. Can be looked up → look it up. Safe default and low stakes → apply it and list it in the summary as an assumption. Otherwise ask.
 
-"Where do you want to chat with it? Telegram, WhatsApp, Slack, Discord, iMessage, email, or something else?"
+A simple agent (one person, chat only, no outside services) should need about five more questions: channel, when it may write first, AI provider together with budget, whether this computer stays on, and any gap in the scenarios. Assume the rest (owner only, friendly and short) and let them correct it in the summary. Go deep only where a scenario involves other people, private data, outside services, actions, or running unattended.
 
-- Recommend Telegram for the easiest start (a free bot token, no phone number needed).
-- WhatsApp: "Do you have a spare number or SIM you can use? Using your personal number risks getting it banned."
+| Topic | Ask when | What to find out | Default |
+|---|---|---|---|
+| **People** | They mention anyone else, or a group | Only them, or others? Who may only chat, and who may see private data or change things? What happens when a stranger writes? | Owner only; strangers get no access |
+| **Channel** | Always | Where they already chat; direct chat or group; in groups, answer everything or only when addressed. **Before the plan**, read the channel skill's requirements and warnings and settle anything that changes the plan (for WhatsApp: a separate number, or their own with its ban risk and self-chat limits) | Whatever is already connected; otherwise the app they use daily, if supported |
+| **Language and personality** | They care about style, or others will talk to it; otherwise confirm in the summary | Language(s), tone, reply length, emojis, humor, things it must never do or say | Their language, friendly, short |
+| **Information** | A scenario needs facts the agent won't get in the message | Where it lives today, how fresh it must be, read-only or changeable, how private | Read-only, minimum needed |
+| **Outside services** | A scenario touches another app, device or site | Which service and account, what exactly it reads or changes, do they have access rights | Read-only first |
+| **Actions** | It changes something outside the chat | Which actions may run alone, which need a yes each time, which are never allowed | Ask before each action |
+| **Proactive messages** | It should ever write first | What triggers it, when, how often is too often, quiet hours, time zone, what to do when there is nothing to report | Off unless a scenario needs it; silent when nothing to report |
+| **Memory and records** | It must remember things over time | Notes and preferences, or exact records to count and search? How long to keep them? Can they be corrected or deleted? | Built-in memory |
+| **Photos, voice, documents** | A scenario includes them | Which kinds, what should happen with each | None |
+| **AI provider and budget** | Fresh install, or a new paid service; one combined question | A subscription or API account they already have; a comfortable monthly limit; any requirement to keep data local | Reuse the installed provider, or what they already pay for |
+| **Where it runs** | Fresh install | Is this computer always on? If not: accept offline hours, or another machine? | This computer |
 
-## 5. What it needs to know
+### Asking well
 
-"What information does it need? For example your calendar, notes, files, a fitness watch, a smart scale, or nothing at all."
+- Ask about life, not technology. "Should it be able to change your calendar, or only look?" rather than "read or write scope?"
+- Give a consequence with each option: "It asks you first (safer)" / "It just does it (faster; mistakes reach other people)".
+- If two answers conflict (for example "fully automatic" and "never make a mistake"), point it out kindly and ask which matters more.
+- If they mention something regulated or high-stakes (medical, legal, financial, children, other people's private data), ask what the agent must *not* do, and plan for human confirmation.
+- Never ask them to pick a database, protocol, container setting or library. That's your job.
 
-- "Where does that information live today?" and "How private is it?" (health, money and private messages count as sensitive)
+## Closing the interview
 
-## 6. What it's allowed to do
+Read back a short summary: who it's for, the scenarios, the channel, what it may and may not do, and **your assumptions, marked as such**. Ask: "Did I get that right? What's missing?" Update `requirements.md` and continue.
 
-"Should it only answer you, or also do things in the world, like send messages to other people, create calendar events or post somewhere?"
-
-- For anything with side effects, explain that it will show a preview and wait for your OK before acting.
-
-## 7. Reaching out on its own
-
-"Should it ever message you first, like reminders, a daily summary or alerts?"
-
-- "How often is too often?"
-- "Any quiet hours, like at night, during work or on weekends and holidays?"
-- "What time zone are you in?"
-
-## 8. The brain (model)
-
-"Which AI service do you already pay for or want to use? A Claude subscription, an Anthropic API key, ChatGPT or OpenAI, or a local model?"
-
-- The default is Claude through NanoClaw's standard setup.
-- "Does it need to understand photos or voice notes?"
-
-## 9. The computer it runs on
-
-"Where will it live? It needs a computer that stays on: a Mac or PC at home, a home server or a cloud machine."
-
-- Since this walkthrough installs on the current machine, confirm this machine stays on and awake. If it's a laptop that sleeps, explain that the agent is offline while it sleeps.
-
-## 10. Personality
-
-"Last one, and the fun one: how should it talk to you?"
-
-- Tone (friendly, dry, coach-like, professional), language, how long its replies are, emojis yes or no, humor.
-- "Anything it must never do or say?" (for example: no medical diagnoses, never share my info with others, never swear)
-
-## Safety defaults
-
-Mention only the ones that apply. Say each in one plain sentence, recommend the safe default, and let the user decide.
-
-- **Personal WhatsApp number:** may get banned for bot-like behavior. Use a dedicated number.
-- **Acting in the world:** every action with side effects needs a preview and the owner's explicit OK, which expires if not given.
-- **Other people in the chat:** they can talk to it but can't change the owner's data or trigger actions, unless the owner decides otherwise.
-- **Sensitive data:** stays on this machine. The agent only sees what it needs.
-- **Passwords and keys:** never in the agent's files, instructions or chat. NanoClaw's credential gateway adds them on the way out, so the agent itself never holds them.
-- **Proactive messages:** start with fewer. It's easy to add more later, and annoying agents get muted.
-- **Personality isn't security:** the instructions file shapes how it behaves; who can do what is enforced by NanoClaw's settings (`/manage-channels`, roles), so set those up too.
+For the **Enhance** route, skip the opening. Read the agent's current instructions and settings, tell them what you see in two sentences, and ask what should be different. Interview only the topics the change touches.
