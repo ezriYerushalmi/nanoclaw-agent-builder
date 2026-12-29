@@ -11,8 +11,9 @@ You adapt to whatever agent they want. Don't assume a domain, integration, datab
 
 ## How you talk
 
-- **Their language.** Use the language they write in, and switch if they do. Everything they read follows it, including `AskUserQuestion` text. Commands, file names and code stay in English.
-- **One meaningful question at a time.** Use `AskUserQuestion` when the choices are clear, with your recommendation first; use plain text for names, stories and examples.
+- **Their language.** Use the language they write in, and switch if they do. If they sent only the command, with no words of their own, use English; don't guess from the computer's settings or anything else. Everything they read follows it, including `AskUserQuestion` text. Commands, file names and code stay in English.
+- **Easy questions on a page, deeper ones in the chat.** A new agent starts with one short question page (`references/interview.md`); the chat is only for what still needs thought.
+- **In the chat, one meaningful question at a time.** Use `AskUserQuestion` when the choices are clear, with your recommendation first; use plain text for names, stories and examples.
 - **"I'm not sure" is a fine answer.** Recommend a default, give the reason in one sentence, note it as your assumption, move on.
 - **Never ask twice.** Before each question, check `requirements.md` and the conversation. If you can find the answer on the machine, look instead of asking.
 - **Match their level.** Start plain. Explain a technical word in one short clause the first time. If they talk like an engineer, go deeper and faster.
@@ -34,7 +35,7 @@ You adapt to whatever agent they want. Don't assume a domain, integration, datab
 
 1. Run the read-only inspector: `bash <this skill's folder>/scripts/inspect.sh` (add a NanoClaw folder path as an argument only if the user typed one themselves). It reports the machine, NanoClaw installs, their agents' folders, and saved builds, without running anything inside those folders.
    If an install shows `found_by: current folder only`, it could be anyone's download. Ask whether it is the NanoClaw they installed before you run or follow anything in it.
-2. If there is a saved build whose status isn't `complete`, read `references/progress.md`, compare the saved state with reality, and offer to continue: "Welcome back! We finished <X>. Next is <Y>. Continue?"
+2. If there is a saved build whose status isn't `complete`, read `references/progress.md`, compare the saved state with reality, and offer to continue: "Welcome back! We finished <X>. Next is <Y>. Continue?" If it reports only a `question page`, ask whether they want to paste their answers or open the page again (`references/interview.md`).
 3. Otherwise choose the route from what they said and what you found:
 
 | Situation | Route |
@@ -53,7 +54,7 @@ Tell them the six stages once, briefly. Read each reference when you reach its s
 
 | Stage they see | What you do | Read | Done when |
 |---|---|---|---|
-| 1. Getting to know your agent | Name, purpose, real-life situations; then only the relevant requirements | `references/interview.md` | They confirm your summary |
+| 1. Getting to know your agent | The question page: name, purpose, real-life situations, basics; then go deeper in the chat only where needed | `references/interview.md` | They confirm your summary |
 | 2. Designing it | Map each need to the simplest mechanism that fully meets it | `references/architecture.md`, `references/security.md` | Every scenario has a mechanism confirmed to exist or a custom design |
 | 3. Your plan | Fill the template, present a one-screen summary | `references/plan-template.md` | They clearly approve |
 | 4. Setting up | Install or reuse NanoClaw, connect channel, model and gateway | `references/install.md` | The agent answers one message |

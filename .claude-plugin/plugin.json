@@ -1,6 +1,6 @@
 {
   "name": "nanoclaw-agent-builder",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Guided, plain-language journey from an idea to a working personal AI agent on NanoClaw: interview, plan, installation, custom capabilities, testing and handover.",
   "author": {
     "name": "ezriYerushalmi"
