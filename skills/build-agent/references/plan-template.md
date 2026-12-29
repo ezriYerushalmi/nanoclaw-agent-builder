@@ -1,74 +1,80 @@
-# <Agent name> — build plan
+# Plan
 
-_Created <date> · Checkout: <path, filled in during phase 4>_
+Two parts. **Show the user part A only**, in their language, on about one screen. Save both to `plan.md`. Fill in their real answers; delete lines that don't apply.
 
-## In one sentence
+Ask at the end: "Does this look right? Want to change anything before I build it?" Offer *Build it* / *Change something*. Silence, or "looks interesting", is not approval. Record the approval date and version. If the plan changes later, add a line to the change log.
 
-<Who it serves, where, and what it does.>
+## Part A: what the user approves
 
-## What it does (acceptance scenarios)
+```markdown
+# <Agent name>
 
-Write each as "When ___, it ___." Mark the first-milestone ones with ⭐.
+**In one sentence:** <who it helps, with what, where>
 
-- ⭐ When <I send a photo of my lunch>, it <replies with an estimate and logs it once>.
-- When …
+**What it will do**
+1. ⭐ When <…>, it <…>. You'll know it worked because <…>.
+2. …
 
-## People and access
+**How you'll talk to it:** <channel, direct or group, who else can>
 
-- Owner: <name>, on <channel> as <handle; filled in during setup>
-- Others: <who, and chat-only or allowed to change things>
-- Strangers: <ignored / polite refusal>
+**What it connects to**
+- <service or data>: <only looks / can change> (needs from you: <sign in, approve, …>)
 
-## Channel
+**What it does on its own:** <schedule in words, time zone, quiet hours / nothing>
 
-<Channel, which account or number, dedicated or personal, and the decision on any risk.>
+**What it will always ask you first:** <…>
+**What it can't or won't do:** <…>
 
-## Model
+**Expected monthly cost:** <range> (<assumptions, prices checked on date>)
 
-<Provider, subscription or API, image or voice needs. Credentials are entered by the owner in the installer or gateway only.>
+**Privacy and safety**
+- <where the data is kept, and which outside companies receive it, including the AI provider>
+- <if it reads outside content and knows private things: whether it could leak them, and what limits that>
+- <each real risk in one sentence, and what they decided>
+
+**How we'll build it**
+1. First conversation: it answers you on <channel>
+2. <capability> …
+3. Testing with your own examples, then handover
+
+**What I need from you:** <accounts, a phone, about N minutes at step X>
+**Assumptions I made:** <…>
+```
+
+## Part B: technical design (kept for the build; show on request)
+
+```markdown
+## Design
+- Route: <fresh / new agent / enhance>. Checkout: <path, version>
+- Agent group: <new, or existing id and folder>. Template: <templates/slug / in place because …> (one line per agent)
+- Isolation: <one agent / separate agents, why>
+- Provider and model: <…>. Gateway: <…>. Credential scope: <per agent / whole install>
+- Outbound network: <open / through the gateway only, with which allowed sites>. `cli_scope`: <…>
+
+## Capabilities
+| Scenario | Mechanism | Exists? (where confirmed) | Access | Enforced by | If it fails |
+|---|---|---|---|---|---|
+
+## Access rules
+| Who | May | Enforced by |
+|---|---|---|
 
 ## Data
+| What | Where | Who writes | Duplicate key | Kept for | Backup |
+|---|---|---|---|---|---|
 
-<Each source: where it lives, how sensitive it is, and whether it's needed for the first milestone.>
+## Schedules
+| Name | When (time zone) | Wakes the model? | Sends to |
+|---|---|---|---|
 
-## Actions with side effects
+## Steps
+1. <step> → verified by <check>
 
-<Each action, plus the preview and confirmation rule. "None" is fine.>
+## Acceptance tests
+| # | From scenario | Do | Expect | Evidence |
+|---|---|---|---|---|
 
-## Proactive messages and schedules
-
-<Each job: what it sends, when, how often. Time zone: <tz>. Quiet hours: <…>.>
-
-## Personality
-
-<Tone, language, reply length, emojis, things it must never do.>
-
-## Safety decisions
-
-<Each risk raised in the interview and what the owner chose.>
-
-## Setup steps (NanoClaw)
-
-Only list skills that exist in the checkout's `.claude/skills/`.
-
-1. Fork or clone NanoClaw to <path>
-2. `bash nanoclaw.sh` (user's terminal): agent name <…>, runtime <…>, channel <…>
-3. `/add-<channel>` + `/manage-channels` (if setup didn't connect it)
-4. <provider skill, if any>
-5. <tool skills, one per capability>
-6. Personality → `groups/<folder>/CLAUDE.md`
-7. Schedules → `ncl tasks create` × <n>
-8. End-to-end test of the ⭐ scenarios
-
-## First milestone
-
-<The smallest useful version: one channel, one or two scenarios, owner only.>
-
-## Next two milestones
-
-1. <…>
-2. <…>
-
-## Known issues
-
-<Filled in during testing. "None" if none.>
+## Known limitations
+## Change log
+- <date> v1 approved
+```

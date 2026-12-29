@@ -1,65 +1,94 @@
 # NanoClaw Agent Builder
 
-A [Claude Code](https://claude.com/claude-code) skill that walks you through building your own always-on personal AI agent, from "I have an idea" to "it's answering me on my phone."
+A [Claude Code](https://claude.com/claude-code) skill that takes you from "I have an idea" to your own working AI agent. You don't need to be technical: it's like having an expert sit next to you and do the technical part.
 
-Run `/build-agent` and Claude:
+Type `/build-agent` and just talk, in any language.
 
-1. **Checks your machine** (read-only) to see whether it's ready.
-2. **Interviews you** in plain American English: what the agent should do, who talks to it, where you chat with it (Telegram, WhatsApp, Slack…), what it may do on its own, and how it should sound.
-3. **Writes a plan** you approve, including a safety review of the risky choices.
-4. **Gets [NanoClaw](https://github.com/nanocoai/nanoclaw) onto your machine**: forks it to your GitHub (recommended) or clones it.
-5. **Guides you through the installer** with a cheat sheet that matches your plan.
-6. **Configures the agent**: channel, model provider, tools, a personality file written from your answers, and scheduled messages.
-7. **Tests it with you** end to end.
-8. **Hands it over**: how to tweak, update and grow it.
+## What happens
 
-Halfway through, Claude asks you to reopen Claude Code inside your new NanoClaw folder and run `/build-agent` again, so NanoClaw's own tools are loaded. It saves its progress in `~/.agent-builder/<your-agent>/`, so you can stop at any point and run `/build-agent` again to pick up where you left off.
+1. **Getting to know your agent.** You give it a name, say what it should help with, and describe a few real situations. Claude asks only what matters for *your* agent, one question at a time, and suggests an answer when you're not sure.
+2. **Designing it.** Claude works out the simplest way to build it.
+3. **Your plan.** One plain-language page: what it will do, what it connects to, what it costs, and the privacy points. Nothing is built until you approve it.
+4. **Setting up.** Claude checks your computer and gets [NanoClaw](https://github.com/nanocoai/nanoclaw) running, or uses the one you already have.
+5. **Building and testing.** Claude adds one ability at a time and tests each against the situations you described.
+6. **It's yours.** You get a short guide, example messages, and instructions for changing, updating and backing it up.
 
-## Requirements
+You can stop at any point. Run `/build-agent` again and it continues where you left off.
 
-- macOS or Linux (Windows through WSL2), with about 4 GB of free RAM
-- `git`
-- Claude Code
-- A computer that stays on, because the agent lives there
-- Optional: the GitHub CLI (`gh`), if you want your own fork
+It works for a simple personal assistant and for agents with custom integrations, several users, stored records and scheduled jobs. If NanoClaw has no ready-made feature for something you need, Claude designs a custom one, or tells you before building why it isn't possible.
 
-NanoClaw's installer adds Node.js, pnpm, jq and Docker if they're missing.
+It can also:
+
+- add another agent to a NanoClaw you already have
+- improve an agent you already have
+- finish an installation that stopped halfway
+
+## What you need
+
+- A Mac, a Linux computer, or Windows with WSL2, with about 4 GB of memory. The agent works only while this computer is on.
+- [Claude Code](https://claude.com/claude-code) and `git`
+- An AI account for the agent (for example a Claude subscription or an API key)
+
+NanoClaw's installer takes care of the rest.
 
 ## Install
 
-**As a Claude Code plugin:**
+**As a plugin** (type these in Claude Code):
 
 ```
 /plugin marketplace add ezriYerushalmi/nanoclaw-agent-builder
 /plugin install nanoclaw-agent-builder@nanoclaw-agent-builder
 ```
 
-**Or as a plain personal skill:**
+**Or as a personal skill:**
 
 ```bash
 git clone https://github.com/ezriYerushalmi/nanoclaw-agent-builder.git
 mkdir -p ~/.claude/skills && cp -R nanoclaw-agent-builder/skills/build-agent ~/.claude/skills/
 ```
 
-Then open Claude Code anywhere and type `/build-agent` (with the plugin install it's also available as `/nanoclaw-agent-builder:build-agent`).
+Then open Claude Code in any folder and type `/build-agent`.
 
-## Safety by design
+## Your safety
 
-- Claude never asks for your passwords, API keys or codes. You type those only into NanoClaw's installer or its credential gateway. The agent itself never holds them.
-- Anything that leaves your machine or is hard to undo (creating a fork, pushing, messaging someone) needs your explicit OK first.
-- Your first version is deliberately small: one channel, one or two jobs, owner only. You grow it once it works.
+- **Your passwords and keys stay out of the chat and away from the agent.** You enter them only in your own window: NanoClaw's installer, its credential gateway, or a hidden prompt.
+- **You approve the plan first,** and again before anything that installs system software, costs money, publishes something or contacts other people.
+- **Only you can talk to the agent** unless you decide otherwise.
+- **It is honest about limits.** Claude tells you which rules are technically enforced and which are only instructions to the agent, and which tests passed, failed or weren't run.
 
-## What's inside
+Messages you send your agent go to the AI provider and chat app you choose. The plan lists who receives what.
+
+Progress is saved on your computer in `~/.agent-builder/<your-agent>/`, without passwords or keys.
+
+## For developers
 
 ```
 skills/build-agent/
-  SKILL.md                         # the walkthrough
-  references/interview.md          # interview questions and safety defaults
-  references/plan-template.md      # the plan Claude fills in with you
-  references/personality-template.md
+  SKILL.md                             the journey, ground rules and routing
+  scripts/inspect.sh                   read-only check of the machine and installs
+  scripts/store-secret.sh              hidden token prompt the user runs
+  references/interview.md              discovery
+  references/architecture.md           needs → simplest mechanism, cost
+  references/plan-template.md          what the user approves + technical design
+  references/install.md                fresh, existing and interrupted installs
+  references/build.md                  templates, tools, credentials, schedules
+  references/personality-template.md   standing instructions
+  references/security.md               what is enforced, approvals, reliability
+  references/testing.md                acceptance tests
+  references/handover.md               guide, updates, backup, reusable template
+  references/progress.md               saved state and resuming
+tests/check.py                         consistency checks
 ```
 
-NanoClaw is a separate open-source project by its own authors. This skill uses NanoClaw's own installer, skills and `ncl` CLI, and doesn't change NanoClaw's core.
+New agents are built as native [NanoClaw Agent Templates](https://github.com/nanocoai/nanoclaw/blob/main/docs/templates.md), so rebuilding is repeatable and the result is reusable. NanoClaw's core isn't modified.
+
+NanoClaw changes quickly. Run the checks against a current checkout before a release; they confirm that the `bin/ncl` commands and options, skills and files the skill mentions still exist:
+
+```bash
+python3 tests/check.py /path/to/nanoclaw
+```
+
+NanoClaw is a separate open-source project by its own authors.
 
 ## License
 
