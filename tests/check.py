@@ -56,6 +56,7 @@ def internal() -> None:
     for script in (SKILL / "scripts").glob("*.sh"):
         check(subprocess.run(["bash", "-n", str(script)]).returncode == 0, f"{script.name}: syntax error")
     inspector_runs_nothing()
+    intake_page()
     with ThreadPoolExecutor() as pool:
         list(pool.map(lambda case: stores_secret(*case), SECRET_CASES))
 
@@ -80,6 +81,28 @@ def inspector_runs_nothing() -> None:
         check("found_by: current folder only" in result.stdout, "inspect.sh: did not report the look-alike folder")
         check(not marker.exists(), "inspect.sh: executed code from an untrusted folder")
         check("do-not-print" not in result.stdout + result.stderr, "inspect.sh: printed a secret")
+
+
+def intake_page() -> None:
+    folder = SKILL / "assets/intake"
+    shape = re.compile(r'\bid: "([^"]+)"|\["([a-z]+)", "|\b(showIf: \{.*?\} |only: "[a-z]+"|many: true|text: "(?:long|short)")')
+    english = shape.findall((folder / "questions.en.js").read_text(encoding="utf-8"))
+    for path in folder.glob("questions.*.js"):
+        check(shape.findall(path.read_text(encoding="utf-8")) == english, f"{path.name}: questions differ from English")
+    page = (folder / "index.html").read_text(encoding="utf-8")
+    check("innerHTML" not in page and "http" not in page.replace("http-equiv", ""), "intake page: unsafe or remote content")
+    with tempfile.TemporaryDirectory() as home:
+        def run(*args: str) -> int:
+            return subprocess.run(["bash", str(SKILL / "scripts/open-intake.sh"), *args], capture_output=True,
+                                  env={**os.environ, "HOME": home, "INTAKE_NO_OPEN": "1"}).returncode
+        made, english_file = Path(home) / "agent-builder-intake", str(folder / "questions.en.js")
+        check(run(english_file, "fresh", "name,people=team") == 0, "open-intake.sh: failed")
+        first = (made / "setup.js").read_text()
+        check('known: "name,people=team"' in first, "open-intake.sh: lost the known answers")
+        run(str(made / "questions.js"), "fresh", "name,people=team")
+        check((made / "setup.js").read_text() == first, "open-intake.sh: reopening started a new draft")
+        check(run(english_file, "fresh", '";alert(1)//') != 0, "open-intake.sh: accepted code as a question id")
+        check(run("--done") == 0 and not made.exists(), "open-intake.sh: --done left files behind")
 
 
 BEFORE = "A=1\nTELEGRAM_BOT_TOKEN={}\nB=2"  # no final newline, on purpose

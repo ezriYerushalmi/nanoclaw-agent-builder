@@ -2,11 +2,11 @@
 
 A [Claude Code](https://claude.com/claude-code) skill that takes you from "I have an idea" to your own working AI agent. You don't need to be technical: it's like having an expert sit next to you and do the technical part.
 
-Type `/build-agent` and just talk, in any language.
+Type `/build-agent`. A short question page opens in your browser, in your language, and the rest is a conversation.
 
 ## What happens
 
-1. **Getting to know your agent.** You give it a name, say what it should help with, and describe a few real situations. Claude asks only what matters for *your* agent, one question at a time, and suggests an answer when you're not sure.
+1. **Getting to know your agent.** You answer a few quick questions on one page, about three minutes, and paste the answers into the chat. Skip whatever you like. Claude then asks only about what needs more thought for *your* agent, and suggests an answer when you're not sure. Prefer to just talk? That works too.
 2. **Designing it.** Claude works out the simplest way to build it.
 3. **Your plan.** One plain-language page: what it will do, what it connects to, what it costs, and the privacy points. Nothing is built until you approve it.
 4. **Setting up.** Claude checks your computer and gets [NanoClaw](https://github.com/nanocoai/nanoclaw) running, or uses the one you already have.
@@ -65,6 +65,8 @@ Progress is saved on your computer in `~/.agent-builder/<your-agent>/`, without 
 ```
 skills/build-agent/
   SKILL.md                             the journey, ground rules and routing
+  assets/intake/                       the question page (English and Hebrew; others are translated)
+  scripts/open-intake.sh               prepares and opens the page, locally
   scripts/inspect.sh                   read-only check of the machine and installs
   scripts/store-secret.sh              hidden token prompt the user runs
   references/interview.md              discovery

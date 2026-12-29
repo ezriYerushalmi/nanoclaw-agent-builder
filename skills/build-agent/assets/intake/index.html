@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Works offline from a local file. Nothing typed here is sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self' file:; form-action 'none'; base-uri 'none'">
+<title>Agent Builder</title>
+<style>
+:root { color-scheme: light dark; --bg:#f6f5f1; --card:#fff; --ink:#22252b; --soft:#626874; --line:#d5d5cf; --accent:#23645a; --on:#fff; --tint:#e6f0ed; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16191b; --card:#1f2427; --ink:#eceeed; --soft:#a5adae; --line:#3d4549; --accent:#7ccbbb; --on:#10201c; --tint:#24393a; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:680px; margin:0 auto; padding:40px 20px 72px; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 10px; }
+h2 { font-size:1.2rem; margin:40px 0 12px; }
+.intro, .hint { color:var(--soft); }
+.intro { margin:0 0 6px; }
+.hint { font-size:.92rem; margin:2px 0 10px; }
+fieldset { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px 20px; margin:0 0 14px; min-width:0; }
+legend { float:inline-start; width:100%; font-weight:600; padding:0; margin:0 0 4px; }
+legend + * { clear:both; }
+[hidden] { display:none !important; }
+.options { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.options label { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:10px; cursor:pointer; }
+.options label:has(:checked) { border-color:var(--accent); background:var(--tint); }
+input[type=radio], input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; margin:0; flex:none; }
+input[type=text], textarea { width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:8px; }
+textarea { min-height:96px; resize:vertical; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+button { font:inherit; font-weight:600; min-height:48px; padding:10px 24px; border:0; border-radius:10px; background:var(--accent); color:var(--on); cursor:pointer; }
+#done { background:var(--tint); border-radius:12px; padding:18px 20px; margin-top:20px; }
+#done p { margin:0 0 8px; }
+#result { min-height:180px; font-size:.9rem; background:var(--card); }
+</style>
+</head>
+<body>
+<main>
+  <noscript>This page needs JavaScript. Go back to Claude and answer in the chat instead.</noscript>
+  <p id="broken" hidden>This page did not load properly. Go back to Claude and say so; you can answer in the chat instead.</p>
+  <h1 id="title"></h1>
+  <p class="intro" id="intro"></p>
+  <p class="intro" id="privacy"></p>
+  <form id="form" autocomplete="off"></form>
+  <button type="button" id="finish"></button>
+  <section id="done" hidden tabindex="-1">
+    <p id="done-text" role="status"></p>
+    <textarea id="result" readonly></textarea>
+  </section>
+</main>
+<script src="setup.js"></script>
+<script src="questions.js"></script>
+<script>
+if (!window.QUESTIONS) { document.getElementById("broken").hidden = false; document.getElementById("finish").hidden = true; }
+const { ui, sections } = window.QUESTIONS;
+const { route = "fresh", known = "", draft = "" } = window.SETUP || {};
+// "people=team,name": already answered, with the value where a follow-up depends on it.
+const answered = new Map(known.split(",").filter(Boolean).map((item) => item.split("=")));
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => { const n = Object.assign(document.createElement(tag), props); n.append(...children); return n; };
+const PREFIX = "nanoclaw-agent-intake-";
+const STORE = PREFIX + draft;
+
+document.documentElement.lang = ui.lang;
+document.documentElement.dir = ui.dir;
+document.title = ui.title;
+for (const id of ["title", "intro", "privacy", "finish"]) $(id).textContent = ui[id];
+$("result").setAttribute("aria-label", ui.resultLabel);
+
+const asked = [];
+for (const section of sections) {
+  const questions = section.questions.filter((q) => !answered.has(q.id) && (!q.only || q.only === route));
+  if (!questions.length) continue;
+  $("form").append(el("h2", { textContent: section.title }));
+  for (const q of questions) {
+    const box = el("fieldset", { id: `q-${q.id}` }, el("legend", { textContent: q.ask }));
+    if (q.hint) box.append(el("p", { className: "hint", id: `hint-${q.id}`, textContent: q.hint }));
+    if (q.options) {
+      const list = el("div", { className: "options" });
+      for (const [value, label] of q.options) {
+        list.append(el("label", {}, el("input", { type: q.many ? "checkbox" : "radio", name: q.id, value }), label));
+      }
+      box.append(list);
+    }
+    if (q.text) {
+      const field = el(q.text === "long" ? "textarea" : "input", { name: `${q.id}-text`, placeholder: q.example || "" });
+      if (q.text !== "long") field.type = "text";
+      field.setAttribute("aria-label", q.options ? `${q.ask} ${ui.details}` : q.ask);
+      if (q.hint) field.setAttribute("aria-describedby", `hint-${q.id}`);
+      box.append(field);
+    }
+    $("form").append(box);
+    asked.push(q);
+  }
+}
+
+const inputs = () => [...$("form").querySelectorAll("input, textarea")];
+const chosen = (id) => inputs().filter((i) => i.name === id && i.checked).map((i) => i.value);
+const isVisible = (q) => !q.showIf || Object.entries(q.showIf).every(([id, values]) => {
+  if (answered.has(id)) return !answered.get(id) || values.includes(answered.get(id));
+  const parent = asked.find((p) => p.id === id);
+  return parent && isVisible(parent) && chosen(id).some((v) => values.includes(v));
+});
+const refresh = () => { for (const q of asked) $(`q-${q.id}`).hidden = !isVisible(q); };
+
+// Saving can be unavailable for local files in some browsers; the page works without it.
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(inputs().map((i) => [i.name, i.value, i.checked]))); } catch {} };
+try {
+  // Answers from an earlier agent must not leak into this one.
+  Object.keys(localStorage).filter((k) => k.startsWith(PREFIX) && k !== STORE).forEach((k) => localStorage.removeItem(k));
+  for (const [name, value, checked] of JSON.parse(localStorage.getItem(STORE)) || []) {
+    const same = inputs().filter((i) => i.name === name);
+    if (name.endsWith("-text")) same.forEach((i) => { i.value = value; });
+    else same.filter((i) => i.value === value).forEach((i) => { i.checked = checked; });
+  }
+} catch {}
+refresh();
+$("form").addEventListener("input", () => { refresh(); save(); $("done").hidden = true; });
+$("form").addEventListener("submit", (e) => e.preventDefault());
+
+function answers() {
+  const lines = [ui.resultHeader, `language: ${ui.lang}`, `time zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`, ""];
+  for (const q of asked.filter(isVisible)) {
+    const labels = (q.options || []).filter(([v]) => chosen(q.id).includes(v)).map(([v, label]) => `${label} (${v})`);
+    const typed = q.text ? $("form").elements[`${q.id}-text`].value.trim() : "";
+    lines.push(`[${q.id}] ${q.ask}`, `→ ${[...labels, typed].filter(Boolean).join(" | ") || ui.blank}`, "");
+  }
+  return lines.join("\n").trim();
+}
+
+$("finish").addEventListener("click", async () => {
+  $("result").value = answers();
+  $("done").hidden = false;
+  let copied = false;
+  try { await navigator.clipboard.writeText($("result").value); copied = true; }
+  catch { $("result").select(); try { copied = document.execCommand("copy"); } catch {} }
+  $("done-text").textContent = copied ? ui.copied : ui.copyYourself;
+  $("done").focus();
+  if (!copied) { $("result").focus(); $("result").select(); }
+});
+</script>
+</body>
+</html>

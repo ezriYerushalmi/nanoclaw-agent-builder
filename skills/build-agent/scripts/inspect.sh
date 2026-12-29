@@ -107,4 +107,5 @@ for d in "$HOME"/.agent-builder/*/; do
   [ -f "$d/progress.md" ] && sed -n -e 's/^\(Status: .*\)/  \1/p' -e 's/^\(Next: .*\)/  \1/p' "$d/progress.md"
 done
 [ "$builds" -eq 0 ] && echo "none"
+[ -f "$HOME/agent-builder-intake/index.html" ] && line "question page" "prepared, answers not saved yet"
 exit 0

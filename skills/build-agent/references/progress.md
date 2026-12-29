@@ -11,6 +11,8 @@ One folder per agent: `~/.agent-builder/<agent-slug>/`. Create it private (`umas
 
 The slug must be free everywhere, not only here: see "Choosing the slug" in `build.md`.
 
+While the question page is open, before there is a slug, `~/agent-builder-intake/` holds it. If it is still there at the start of a run and no build is in progress, ask whether they finished the page and want to paste the answers, or want it opened again.
+
 ## progress.md
 
 ```markdown
